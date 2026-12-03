@@ -1,0 +1,16 @@
+# Run output and caches
+runs/
+cache/
+# Secrets
+.env
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
