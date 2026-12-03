@@ -24,6 +24,9 @@ dev = [
     "types-PyYAML",
 ]
 
+[project.scripts]
+project = "project.cli:app"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/project"]
 
