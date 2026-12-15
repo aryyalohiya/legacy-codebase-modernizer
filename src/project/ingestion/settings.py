@@ -20,6 +20,7 @@ class IngestionSettings(BaseSettings):
     max_unzipped_mb: int = Field(default=500, gt=0)  # a zip expanding past this is refused
     max_files: int = Field(default=20_000, gt=0)  # more files than this is refused
     clone_timeout_s: int = Field(default=120, gt=0)  # a clone taking longer is stopped
+    gitleaks_path: str = "gitleaks"  # the program, or its full path if it is not on PATH
 
 
 def load_ingestion_settings() -> IngestionSettings:
