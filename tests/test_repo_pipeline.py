@@ -1,4 +1,4 @@
-"""Tests for the real pipeline.yaml at the repo root, with the real dummy agents."""
+"""Tests for the real pipeline.yaml at the repo root, and for the dummy pipeline."""
 
 import json
 from pathlib import Path
@@ -14,11 +14,17 @@ from project.plugins.local_storage import LocalStorage
 from tests.conftest import FIXTURES
 from tests.helpers import make_orchestrator
 
-PIPELINE_FILE = Path(__file__).parent.parent / "pipeline.yaml"
+REPO_PIPELINE = Path(__file__).parent.parent / "pipeline.yaml"
+DUMMY_PIPELINE = FIXTURES / "pipelines" / "dummy.yaml"
 
 
-def test_repo_pipeline_loads() -> None:
-    pipeline = load_pipeline(PIPELINE_FILE, get_agents())
+def test_repo_pipeline_has_only_ingestion() -> None:
+    pipeline = load_pipeline(REPO_PIPELINE, get_agents())
+    assert pipeline.steps == [AgentStep(agent="ingestion")]
+
+
+def test_dummy_pipeline_loads() -> None:
+    pipeline = load_pipeline(DUMMY_PIPELINE, get_agents())
     first, pause, second, loop = pipeline.steps  # exactly 4 steps
     assert isinstance(first, AgentStep)
     assert isinstance(pause, PauseStep)
@@ -26,8 +32,10 @@ def test_repo_pipeline_loads() -> None:
     assert isinstance(loop, LoopStep)
 
 
-def test_full_run_with_repo_pipeline(storage: LocalStorage) -> None:
-    steps: list[dict[str, Any]] = yaml.safe_load(PIPELINE_FILE.read_text(encoding="utf-8"))["steps"]
+def test_full_run_with_dummy_pipeline(storage: LocalStorage) -> None:
+    steps: list[dict[str, Any]] = yaml.safe_load(DUMMY_PIPELINE.read_text(encoding="utf-8"))[
+        "steps"
+    ]
     orch = make_orchestrator(storage, steps, get_agents())
     state = orch.start(str(FIXTURES / "dummy_count"))
     assert state.status == "done"
