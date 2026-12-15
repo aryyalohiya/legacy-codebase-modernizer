@@ -1,0 +1,9 @@
+# The order the orchestrator runs things in. Agents never know this order.
+#   agent: <name>                              run one agent
+#   pause: <name>                              ask the Approval plug-in; stop if not approved
+#   loop: {from: A, back_to: B, max: N}        while A says needs_rework, run B..A again (max N rounds)
+steps:
+  - agent: dummy_count
+  - pause: dummy_pause
+  - agent: dummy_loop
+  - loop: {from: dummy_loop, back_to: dummy_loop, max: 4}

@@ -1,23 +1,29 @@
-"""End-to-end tests of the `project` command, through the real CLI and the real pipeline.yaml."""
+"""End-to-end tests of the `project` command, through the real CLI.
+
+They use the dummy pipeline, except where a test copies in the real pipeline.yaml.
+"""
 
 import json
 import re
 import shutil
+import zipfile
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner, Result
 
 from project.cli import app
+from tests.conftest import FIXTURES
 
 REPO_PIPELINE = Path(__file__).parent.parent / "pipeline.yaml"
+DUMMY_PIPELINE = FIXTURES / "pipelines" / "dummy.yaml"
 runner = CliRunner()
 
 
 @pytest.fixture(autouse=True)
 def in_temp_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Run each test in an empty folder holding a copy of pipeline.yaml, with default settings."""
-    shutil.copy(REPO_PIPELINE, tmp_path / "pipeline.yaml")
+    """Run each test in an empty folder with the dummy pipeline and default settings."""
+    shutil.copy(DUMMY_PIPELINE, tmp_path / "pipeline.yaml")
     monkeypatch.chdir(tmp_path)
     for name in ("RUNS_DIR", "PIPELINE_FILE", "STORAGE", "APPROVAL", "DELIVERY"):
         monkeypatch.delenv(name, raising=False)
@@ -95,6 +101,17 @@ def test_resume_with_stage_stops_again() -> None:
     result = invoke("resume", run_id, "--stage", "dummy_loop")
     assert result.exit_code == 0, result.output
     assert "stopped" in result.output
+
+
+def test_unsafe_zip_fails_ingestion(tmp_path: Path) -> None:
+    shutil.copy(REPO_PIPELINE, tmp_path / "pipeline.yaml")
+    with zipfile.ZipFile(tmp_path / "evil.zip", "w") as archive:
+        archive.writestr("../evil.py", "x = 1\n")
+    result = invoke("run", "evil.zip")
+    assert result.exit_code == 1, result.output
+
+    result = invoke("status", run_id_of(result))
+    assert re.search(r"ingestion\s+failed\s+UnsafeArchive", result.output), result.output
 
 
 def test_status_of_unknown_run() -> None:
