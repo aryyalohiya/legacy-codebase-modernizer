@@ -14,6 +14,7 @@ SETTING_NAMES = [
     "MAX_UNZIPPED_MB",
     "MAX_FILES",
     "CLONE_TIMEOUT_S",
+    "GITLEAKS_PATH",
 ]
 
 
@@ -40,6 +41,12 @@ def test_env_var_overrides_default(monkeypatch: pytest.MonkeyPatch) -> None:
     settings = load_ingestion_settings()
     assert settings.max_lines == 100
     assert settings.max_files == 20000
+
+
+def test_gitleaks_path_default_and_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert load_ingestion_settings().gitleaks_path == "gitleaks"
+    monkeypatch.setenv("GITLEAKS_PATH", "C:/tools/gitleaks.exe")
+    assert load_ingestion_settings().gitleaks_path == "C:/tools/gitleaks.exe"
 
 
 def test_zero_limit_raises(monkeypatch: pytest.MonkeyPatch) -> None:
