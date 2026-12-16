@@ -18,7 +18,11 @@ SOURCE_EXTENSIONS = {
 MIN_PYTHON_SHARE = 50  # percent of source-code lines
 
 TEST_FOLDERS = {"test", "tests", "testing"}
-TEST_FILE_PATTERNS = ("test_*.py", "*_test.py", "conftest.py")
+TEST_FILE_PATTERNS = (
+    *("test_*.py", "*_test.py", "*_tests.py"),
+    *("test-*.py", "*-test.py", "*-tests.py"),
+    *("tests.py", "conftest.py"),
+)
 
 VERSION_FILES = {"setup.py", "setup.cfg", "pyproject.toml", "tox.ini"}
 

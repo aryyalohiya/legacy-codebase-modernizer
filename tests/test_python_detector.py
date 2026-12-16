@@ -131,13 +131,26 @@ def test_detect_version(tmp_path: Path, files: dict[str, str], expected: str) ->
 
 
 @pytest.mark.parametrize(
-    "path", ["tests/test_a.py", "pkg/test/helpers.py", "test_x.py", "x_test.py", "conftest.py"]
+    "path",
+    [
+        "tests/test_a.py",
+        "pkg/test/helpers.py",
+        "test_x.py",
+        "x_test.py",
+        "conftest.py",
+        "test-markdown.py",
+        "regression-tests.py",
+        "run_tests.py",
+        "tests.py",
+    ],
 )
 def test_is_test_path(path: str) -> None:
     assert is_test_path(path)
 
 
-@pytest.mark.parametrize("path", ["app.py", "contest.py", "latest.py", "testsuite_helper.py"])
+@pytest.mark.parametrize(
+    "path", ["app.py", "contest.py", "latest.py", "testsuite_helper.py", "latest-version.py"]
+)
 def test_is_not_test_path(path: str) -> None:
     assert not is_test_path(path)
 
