@@ -1,3 +1,3 @@
-"""Python language support. Importing this package registers the Python detector."""
+"""Python language support. Importing this package registers the Python detector and analyzer."""
 
-from project.languages.python import detector  # noqa: F401  (registers the detector)
+from project.languages.python import analyzer, detector  # noqa: F401  (each registers itself)
