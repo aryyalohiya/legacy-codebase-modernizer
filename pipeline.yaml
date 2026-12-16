@@ -4,3 +4,4 @@
 #   loop: {from: A, back_to: B, max: N}        while A says needs_rework, run B..A again (max N rounds)
 steps:
   - agent: ingestion
+  - agent: analysis
