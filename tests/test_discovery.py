@@ -20,5 +20,12 @@ def test_imports_submodules_sorted_by_name(tmp_path: Path, monkeypatch: pytest.M
     assert [module.__name__ for module in modules] == ["pkg.a_mod", "pkg.b_mod"]
 
 
-def test_package_without_submodules_returns_empty_list() -> None:
-    assert import_submodules("project.analysis") == []
+def test_package_without_submodules_returns_empty_list(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = tmp_path / "empty_pkg"
+    package.mkdir()
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    monkeypatch.syspath_prepend(str(tmp_path))
+
+    assert import_submodules("empty_pkg") == []
