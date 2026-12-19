@@ -5,3 +5,4 @@
 steps:
   - agent: ingestion
   - agent: analysis
+  - agent: understanding
