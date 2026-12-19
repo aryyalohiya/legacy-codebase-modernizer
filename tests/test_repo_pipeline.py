@@ -18,9 +18,13 @@ REPO_PIPELINE = Path(__file__).parent.parent / "pipeline.yaml"
 DUMMY_PIPELINE = FIXTURES / "pipelines" / "dummy.yaml"
 
 
-def test_repo_pipeline_runs_ingestion_then_analysis() -> None:
+def test_repo_pipeline_runs_ingestion_analysis_then_understanding() -> None:
     pipeline = load_pipeline(REPO_PIPELINE, get_agents())
-    assert pipeline.steps == [AgentStep(agent="ingestion"), AgentStep(agent="analysis")]
+    assert pipeline.steps == [
+        AgentStep(agent="ingestion"),
+        AgentStep(agent="analysis"),
+        AgentStep(agent="understanding"),
+    ]
 
 
 def test_dummy_pipeline_loads() -> None:
